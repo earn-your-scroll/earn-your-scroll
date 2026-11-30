@@ -16,6 +16,8 @@
   input { width: 100%; box-sizing: border-box; font-size: 12px; padding: 6px; margin-top: 4px; border: 1px solid #C9CEE0; border-radius: 6px; }
   button { margin-top: 8px; padding: 7px 12px; font-size: 13px; border: 0; border-radius: 6px; background: #1B2240; color: #fff; cursor: pointer; }
   #msg { font-size: 12px; margin-top: 8px; min-height: 16px; }
+  #streak { font-size: 14px; font-weight: 700; margin: 6px 0 4px; }
+  #streak:empty { display: none; }
 </style>
 </head>
 <body>
@@ -29,6 +31,7 @@
   <main>
     <div class="small">Today’s status</div>
     <div id="status">…</div>
+    <div id="streak"></div>
     <div class="small" id="last"></div>
 
     <label for="doneUrl">Your <b>done</b> link</label>

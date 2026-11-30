@@ -48,7 +48,23 @@ async function unlock(source) {
   }
 }
 
+// New in v1.3: asks your switch for your study streak (a plain number like 5).
+// If your switch hasn't been updated yet, it won't answer with a number,
+// so the popup just hides the streak line instead of showing an error.
+async function getStreak() {
+  const { doneUrl } = await chrome.storage.local.get("doneUrl");
+  if (!doneUrl) return { ok: false };
+  try {
+    const text = await visit(doneUrl.replace("action=done", "action=streak"));
+    if (/^\d+$/.test(text)) return { ok: true, streak: Number(text) };
+    return { ok: false };
+  } catch (e) {
+    return { ok: false };
+  }
+}
+
 chrome.runtime.onMessage.addListener((msg, sender, sendResponse) => {
   if (msg.type === "BECKER_DONE") { unlock("Becker banner").then(sendResponse); return true; }
   if (msg.type === "GET_STATUS")  { getStatus().then(sendResponse); return true; }
+  if (msg.type === "GET_STREAK")  { getStreak().then(sendResponse); return true; }
 });

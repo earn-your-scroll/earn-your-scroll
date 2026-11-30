@@ -11,6 +11,16 @@ async function refresh() {
   if (doneUrl) $("doneUrl").value = doneUrl;
   $("last").textContent = lastUnlock ? `Last unlock: ${lastUnlock} (${lastSource})` : "";
   chrome.runtime.sendMessage({ type: "GET_STATUS" }, showStatus);
+  chrome.runtime.sendMessage({ type: "GET_STREAK" }, showStreak);
+}
+
+// New in v1.3: shows your study streak under today's status
+function showStreak(reply) {
+  const el = $("streak");
+  if (!reply || !reply.ok) { el.textContent = ""; return; }   // old switch: hide the line
+  const n = reply.streak;
+  if (n === 0) el.textContent = "No streak yet. Finish today’s tasks to start one.";
+  else el.textContent = `🔥 ${n}-day study streak`;
 }
 
 $("save").onclick = async () => {
