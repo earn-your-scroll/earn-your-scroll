@@ -2,7 +2,7 @@
 // Earn Your Scroll — the "switch"
 // A tiny Google Apps Script web app that remembers one thing:
 // did you finish your study plan today? It relocks itself at midnight.
-// Links: ?key=YOUR-CODE-WORD&action=status | done | reset
+// Links: ?key=YOUR-CODE-WORD&action=status | done | reset | streak
 // (Backup: ?action=emergency shows a basic "Go study" page.)
 // ============================================================
 
@@ -31,10 +31,23 @@ function doGet(e) {
   const today = Utilities.formatDate(new Date(), TIME_ZONE, "yyyy-MM-dd");
   const store = PropertiesService.getScriptProperties();
 
+  // The list of every day you've unlocked, like ["2026-11-28", "2026-11-29"]
+  let days = loadDays(store);
+
   if (action === "done") {
     store.setProperty("unlockedDate", today);
+    if (days.indexOf(today) === -1) days.push(today);
+    saveDays(store, days);
   } else if (action === "reset") {
     store.deleteProperty("unlockedDate");
+    // Take today back out of the list too, so the streak matches
+    days = removeDay(days, today);
+    saveDays(store, days);
+  }
+
+  // New in v1.3: ?action=streak answers with just a number, like 5
+  if (action === "streak") {
+    return reply(String(countStreak(days, today)));
   }
 
   const unlockedDate = store.getProperty("unlockedDate");
@@ -42,6 +55,54 @@ function doGet(e) {
     return reply("UNLOCKED");
   }
   return reply("LOCKED");
+}
+
+// ---------- Streak helpers (new in v1.3) ----------
+
+// Reads the saved list of unlocked days.
+// The first time this runs, it starts the list with today's unlock if there is one.
+function loadDays(store) {
+  const saved = store.getProperty("unlockedDays");
+  if (saved) return saved.split(",");
+  const last = store.getProperty("unlockedDate");
+  return last ? [last] : [];
+}
+
+// Saves the list, keeping only the most recent 400 days so it never gets too big.
+function saveDays(store, days) {
+  days.sort();
+  if (days.length > 400) days = days.slice(days.length - 400);
+  store.setProperty("unlockedDays", days.join(","));
+}
+
+// Returns the list without one date
+function removeDay(days, day) {
+  const kept = [];
+  for (let i = 0; i < days.length; i++) {
+    if (days[i] !== day) kept.push(days[i]);
+  }
+  return kept;
+}
+
+// Counts days in a row you've unlocked.
+// If today isn't unlocked yet, the streak still counts up through yesterday,
+// so it doesn't drop to 0 every morning before you study.
+function countStreak(days, today) {
+  let day = today;
+  if (days.indexOf(day) === -1) day = shiftDay(today, -1);
+  let count = 0;
+  while (days.indexOf(day) !== -1) {
+    count++;
+    day = shiftDay(day, -1);
+  }
+  return count;
+}
+
+// Moves a date like "2026-11-30" forward or back by n days
+function shiftDay(ymd, n) {
+  const d = new Date(ymd + "T12:00:00Z");
+  d.setUTCDate(d.getUTCDate() + n);
+  return Utilities.formatDate(d, "UTC", "yyyy-MM-dd");
 }
 
 // Sends back a plain word like UNLOCKED or LOCKED
