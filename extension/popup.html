@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  body { font-family: -apple-system, system-ui, sans-serif; width: 300px; margin: 0; color: #1B2240; }
+  header { display: flex; align-items: center; gap: 10px; padding: 14px 14px 12px; border-bottom: 1px solid #E7E9F0; }
+  header img { width: 32px; height: 32px; }
+  header h1 { font-size: 16px; margin: 0; }
+  header p { font-size: 11px; color: #4A5068; margin: 2px 0 0; }
+  main { padding: 12px 14px 14px; }
+  .small { font-size: 12px; color: #4A5068; }
+  #status { font-size: 24px; font-weight: 800; margin: 4px 0 2px; }
+  .locked { color: #B3261E; } .unlocked { color: #1A8F4A; }
+  label { display: block; font-size: 12px; font-weight: 600; margin-top: 16px; }
+  input { width: 100%; box-sizing: border-box; font-size: 12px; padding: 6px; margin-top: 4px; border: 1px solid #C9CEE0; border-radius: 6px; }
+  button { margin-top: 8px; padding: 7px 12px; font-size: 13px; border: 0; border-radius: 6px; background: #1B2240; color: #fff; cursor: pointer; }
+  #msg { font-size: 12px; margin-top: 8px; min-height: 16px; }
+</style>
+</head>
+<body>
+  <header>
+    <img src="icons/icon48.png" alt="">
+    <div>
+      <h1>Earn Your Scroll</h1>
+      <p>Finish today’s study plan. Then the feed is yours.</p>
+    </div>
+  </header>
+  <main>
+    <div class="small">Today’s status</div>
+    <div id="status">…</div>
+    <div class="small" id="last"></div>
+
+    <label for="doneUrl">Your <b>done</b> link</label>
+    <input id="doneUrl" placeholder="https://script.google.com/macros/s/.../exec?key=...&action=done">
+    <button id="save">Save</button>
+    <div id="msg"></div>
+  </main>
+
+  <script src="popup.js"></script>
+</body>
+</html>
