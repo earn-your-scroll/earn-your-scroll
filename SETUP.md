@@ -119,19 +119,17 @@ Open the **Shortcuts** app, go to the **Shortcuts** tab, tap **+**, and name the
 
 ---
 
-## Step 4. Add the Chrome extension (about 5 minutes, on your computer)
+## Step 4. Add the Chrome extension (about 2 minutes, on your computer)
 
-> A Chrome Web Store link is coming once Google finishes reviewing it. Until then, load it from this repo.
+1. In Chrome, open the Earn Your Scroll page on the Chrome Web Store. https://chromewebstore.google.com/detail/earn-your-scroll/bijcfldgcdflbknckgmegkcljnflaiai
+   It's unlisted, so it won't show up if you search the store. Use this link.
+2. Click **Add to Chrome**, then **Add extension**.
+3. Click the **puzzle piece** icon in Chrome's toolbar and **pin** Earn Your Scroll so its icon stays visible.
+4. Click the Earn Your Scroll icon, paste your **done** link, and click **Save**.
 
-1. On this repo's main page, click the green **Code** button, then **Download ZIP**.
-2. Unzip it. On Windows, right-click the zip, choose **Extract All**, then **Extract**. On a Mac, double-click it.
-3. In Chrome, go to `chrome://extensions`.
-4. Turn on **Developer mode** (top right).
-5. Click **Load unpacked** and select the **extension** folder inside what you unzipped. Pick the folder that has `manifest.json` directly inside it. If Windows made a folder inside a folder with the same name, go in one more level.
-6. Click the **puzzle piece** icon in Chrome's toolbar and **pin** Earn Your Scroll.
-7. Click the Earn Your Scroll icon, paste your **done** link, and click **Save**.
+**What you should see.** The popup shows today's status, LOCKED or UNLOCKED.
 
-**What you should see.** The popup shows today's status, and under it your study streak once you've unlocked at least once.
+> **About the study streak.** The streak shows up in the popup starting with version 1.3, which is on its way to the store. Chrome updates the extension on its own once it's approved, so you don't have to do anything. Want it today? See [Install the newest version from this repo](#install-the-newest-version-from-this-repo) near the bottom.
 
 ---
 
@@ -140,7 +138,7 @@ Open the **Shortcuts** app, go to the **Shortcuts** tab, tap **+**, and name the
 1. Open your **reset** link so today is locked.
 2. On your phone, open one of your blocked apps. You should land on the Home Screen with the "Not so fast" menu.
 3. On your computer, finish today's tasks in Becker (or open a Becker home page that already shows the green **"You have finished all your tasks of the day!"** banner) and **refresh** the page.
-4. Wait about 5 seconds and open the extension popup. It should say **UNLOCKED** with "🔥 1-day study streak."
+4. Wait about 5 seconds and open the extension popup. It should say **UNLOCKED**. (On version 1.3 or newer, it also says "🔥 1-day study streak.")
 5. Open that app again. It should open normally.
 
 You're done. Tomorrow it starts locked again on its own.
@@ -151,6 +149,7 @@ You're done. Tomorrow it starts locked again on its own.
 
 - **Every day starts locked.** The switch relocks at midnight (Central time unless you changed it).
 - **Finish your Becker tasks on your computer in Chrome.** The extension only sees Becker in Chrome. If you study in the Becker phone app, open your Becker home page in Chrome once when you're done.
+- **If it doesn't unlock after you click back to Becker's Home page, refresh the page.** Version 1.3 fixes this, but the refresh always works.
 - **Refresh if a Becker tab sat open overnight.** The extension won't unlock you from yesterday's banner. Refreshing loads today's real agenda.
 - **Your streak** counts the days in a row you've unlocked. It doesn't drop to 0 in the morning before you study. It only resets if you miss a whole day.
 
@@ -174,10 +173,9 @@ This is built to add friction, not to be a fortress.
 | The same error on the **If** action | The **Get Text from Input** step is missing | Add it between Get Contents of URL and If, and point the If at **Text** |
 | The shortcut always blocks, even after the done link | The shortcut is getting a Google error page instead of the word UNLOCKED | Make sure the link in the shortcut exactly matches one that works in Incognito. Look for extra bits like `/u/0/` or `/a/macros/yourschool.edu/` and remove them |
 | A blocked app opens anyway | The automation didn't stick, or that app isn't on its list | Open the automation and check **Run Immediately**, **Is Opened**, and that the app is checked |
-| Chrome says "Manifest file is missing" or "Could not load icon" | You picked the wrong folder | Pick the **extension** folder, the one with `manifest.json` directly inside it |
 | The popup says "No done link saved yet" | The link got cleared, often after removing and re-adding the extension | Paste your done link and click **Save** |
 | Becker shows the banner but nothing unlocks | The page didn't get rechecked | Refresh the Becker home page and wait about 5 seconds |
-| No streak line in the popup | Your switch is an older version | Update your switch (below) |
+| No streak line in the popup | Your extension is version 1.2, or your switch is an older version | Check the version on `chrome://extensions`. The streak needs extension 1.3 or newer and the current switch code (see Updating your switch) |
 
 ## Updating your switch
 
@@ -187,6 +185,19 @@ When `switch/switch.gs` in this repo changes (for example, the streak was added 
 2. Save, then click **Deploy**, **Manage deployments**, the **pencil icon**, set **Version** to **New version**, and click **Deploy**.
 
 Your links stay the same, so you don't have to touch the Shortcut or the extension.
+
+## Install the newest version from this repo
+
+The Chrome Web Store version can be a step behind this repo while Google reviews an update. To get the newest version now, install it from here instead. Only do one or the other, not both.
+
+1. If you added the store version, remove it first. Go to `chrome://extensions` and click **Remove** on Earn Your Scroll.
+2. On this repo's main page, click the green **Code** button, then **Download ZIP**.
+3. Unzip it. On Windows, right-click the zip, choose **Extract All**, then **Extract**. On a Mac, double-click it.
+4. In `chrome://extensions`, turn on **Developer mode** (top right).
+5. Click **Load unpacked** and select the **extension** folder inside what you unzipped, the one with `manifest.json` directly inside it. If Windows made a folder inside a folder with the same name, go in one more level.
+6. Pin it, paste your done link, and click **Save**.
+
+Versions installed this way don't update on their own. When the store catches up, you can remove this copy and add the store version.
 
 ## Privacy
 

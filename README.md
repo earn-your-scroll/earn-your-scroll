@@ -10,6 +10,8 @@ Built by Campbell and Carson, MPA students at UT Austin.
 
 **[Follow the setup guide →](SETUP.md)** It takes about 30 minutes, needs no coding, and is written so you can follow along with your own Claude. The iPhone Shortcut installs in one tap.
 
+**[Get the Chrome extension →](https://chromewebstore.google.com/detail/earn-your-scroll/bijcfldgcdflbknckgmegkcljnflaiai)** It's on the Chrome Web Store as an unlisted extension, so use this link (it won't show up in search).
+
 ## What's in here
 
 | Folder or file | What it is |
