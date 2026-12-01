@@ -2,9 +2,35 @@
 
 Finish today's study plan. Then the feed is yours.
 
-This guide sets up Earn Your Scroll from scratch. It takes about 15 minutes. You don't need any coding experience. Every step says exactly what to click and what you should see.
+This guide sets up Earn Your Scroll from scratch. It takes about 15 minutes, and you don't need any coding experience. Every step says exactly what to click and what you should see.
 
-> **Using an AI assistant?** Paste this whole guide into Claude (or any assistant) and say "walk me through this one step at a time." Tell it what you see after each step, and send screenshots if something looks different. Never paste your real switch link or code word anywhere public.
+## Set it up with Claude (recommended)
+
+The smoothest way through this guide is to have your own Claude walk you through it. If you use **Claude in Chrome**, Claude can do a lot of the computer part for you, like building your switch in Google Apps Script. You'll still do the iPhone steps, any Google sign-in or permission screens, and the **Add to Chrome** button yourself.
+
+1. Copy the prompt below (GitHub shows a copy button in its top right corner).
+2. Paste it into a new chat with Claude. If Claude says it can't open the guide link, also attach this file (`SETUP.md`, download it with the download button at the top of this page) or paste the guide in.
+3. Follow along. Tell Claude what you see after each step, and send a screenshot whenever something looks different.
+
+```text
+I want to set up Earn Your Scroll, a free tool that keeps the iPhone apps I choose locked until I finish my daily Becker CPA study tasks.
+
+The full setup guide is here:
+https://github.com/earn-your-scroll/earn-your-scroll/blob/main/SETUP.md
+Plain-text version, if that's easier for you to read:
+https://raw.githubusercontent.com/earn-your-scroll/earn-your-scroll/main/SETUP.md
+If you can't open either link, tell me and I'll paste the guide in.
+
+Please walk me through it one step at a time. I'm not a coder, so tell me exactly what to click and what I should see, then wait for me to confirm before moving on. Follow the guide's order. Build my switch, add the iPhone Shortcut with the one-tap link, set up the automation for the apps I want blocked, add the Chrome extension from the store link, then test the whole thing.
+
+If you have Claude in Chrome, do the computer steps for me in my browser where you can, like creating the Apps Script project, pasting the code and deploying it. Stop and let me handle any Google sign-in, permission or "unsafe" warning screens, plus the Add to Chrome button. Check with me before you deploy or save anything.
+
+My code word and switch links are private. Help me save them in my Notes app, and never put them anywhere public.
+
+If something goes wrong, check the guide's Troubleshooting table before guessing.
+```
+
+Prefer to do it on your own? Everything you need is below.
 
 ---
 

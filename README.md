@@ -10,7 +10,7 @@ Built by Campbell and Carson, MPA students at UT Austin.
 
 | | |
 |---|---|
-| 📖 **[Setup guide](SETUP.md)** | About 15 minutes, no coding. Written so you can follow along with your own Claude |
+| 📖 **[Setup guide](SETUP.md)** | About 15 minutes, no coding. Starts with a prompt you can copy into your own Claude so it walks you through every step |
 | 🧩 **[Chrome extension](https://chromewebstore.google.com/detail/earn-your-scroll/bijcfldgcdflbknckgmegkcljnflaiai)** | On the Chrome Web Store. It's unlisted, so use this link instead of searching |
 | 📱 **[iPhone Shortcut](https://www.icloud.com/shortcuts/7e29e11a23384c7daa3bfd721877ad41)** | Installs in one tap and asks for your own switch link |
 
