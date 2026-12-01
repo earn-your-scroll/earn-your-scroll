@@ -4,16 +4,20 @@ Finish today's study plan. Then the feed is yours.
 
 Earn Your Scroll keeps the apps you pick (Instagram, TikTok, anything) locked on your iPhone until you finish the day's tasks in your Becker CPA study plan. When Becker shows "You have finished all your tasks of the day!", a small Chrome extension notices and unlocks your chosen apps until midnight.
 
-Built by Campbell and Carson at UT Austin.
+Built by Campbell and Carson, MPA students at UT Austin.
 
-> **Setup guide coming soon.** It'll walk you through the whole thing step by step, and it's written so you can follow along with your own Claude.
+## Get started
+
+**[Follow the setup guide →](SETUP.md)** It takes about 30 minutes, needs no coding, and is written so you can follow along with your own Claude. The iPhone Shortcut installs in one tap.
 
 ## What's in here
 
-| Folder | What it is |
+| Folder or file | What it is |
 |---|---|
+| [`SETUP.md`](SETUP.md) | The step-by-step setup guide |
 | `extension/` | The Chrome extension that watches your Becker home page |
 | `switch/` | The Google Apps Script "switch" that remembers if today is unlocked (uses `CHANGE-ME` as the code word placeholder) |
-| `docs/` | The "Instagram emergency" page, hosted with GitHub Pages |
+| `docs/` | The "Instagram emergency" page and the privacy policy, hosted with GitHub Pages |
+| `HTML/` | Our class showcase decks. Download one and open it in Chrome to view it |
 
 Not affiliated with or endorsed by Becker.
