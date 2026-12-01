@@ -2,7 +2,7 @@
 
 Finish today's study plan. Then the feed is yours.
 
-This guide sets up Earn Your Scroll from scratch. It takes about 30 minutes. You don't need any coding experience. Every step says exactly what to click and what you should see.
+This guide sets up Earn Your Scroll from scratch. It takes about 15 minutes. You don't need any coding experience. Every step says exactly what to click and what you should see.
 
 > **Using an AI assistant?** Paste this whole guide into Claude (or any assistant) and say "walk me through this one step at a time." Tell it what you see after each step, and send screenshots if something looks different. Never paste your real switch link or code word anywhere public.
 

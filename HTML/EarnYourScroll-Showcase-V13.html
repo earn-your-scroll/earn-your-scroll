@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Earn Your Scroll Showcase</title>
+<style>
+:root {
+  /* Layout idea: a 16:9 stage where 1rem = 1% of stage width. Navy room, green means earned, coral means locked. */
+  --navy: #1B2240;
+  --navy-deep: #12172D;
+  --panel: #232B52;
+  --line: #38426F;
+  --text: #F3F4F8;
+  --muted: #B9C0DA;
+  --green: #1F9D5C;
+  --mint: #7FD4A6;
+  --coral: #F4907A;
+  --amber: #F2C14E;
+  --display: "Bricolage Grotesque", "Avenir Next", "Trebuchet MS", system-ui, sans-serif;
+  --body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; margin: 0; }
+html { height: 100%; font-size: min(1vw, 1.78vh); }
+body {
+  height: 100%; overflow: hidden;
+  background: radial-gradient(120% 90% at 85% 0%, #26306B 0%, var(--navy) 45%, var(--navy-deep) 100%);
+  color: var(--text); font-family: var(--body); font-size: 1.8rem; line-height: 1.45;
+}
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: .25rem solid var(--mint); outline-offset: .25rem; }
+
+.deck { position: relative; height: 100%; overflow: hidden; }
+.slide {
+  position: absolute; inset: 0; visibility: hidden; z-index: 1; background: transparent;
+  display: flex; flex-direction: column; justify-content: center; align-items: center;
+  padding: 2rem 6rem 7.2rem; overflow: hidden;
+}
+.inner { width: min(100%, 100rem); }
+
+.eyebrow { font-size: 1.4rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--mint); margin-bottom: .8rem; }
+h1, h2 { font-family: var(--display); line-height: 1.02; text-wrap: balance; letter-spacing: -.01em; }
+h1 { font-size: 8.6rem; font-weight: 800; }
+h2 { font-size: 4.6rem; font-weight: 800; margin-bottom: 2rem; }
+p.lead { font-size: 2.3rem; color: var(--muted); max-width: 52rem; }
+.small { font-size: 1.4rem; color: var(--muted); }
+.logo { display: block; }
+
+/* chips */
+.chip { display: inline-flex; align-items: center; gap: .6rem; font-size: 1.35rem; font-weight: 700; padding: .35rem 1.1rem .35rem .8rem; border-radius: 99rem; white-space: nowrap; }
+.chip svg { width: 1.5rem; height: 1.5rem; flex: none; }
+.chip.ok { background: rgba(127,212,166,.16); color: var(--mint); }
+.chip.warn { background: rgba(242,193,78,.16); color: var(--amber); }
+.chip.bad { background: rgba(244,144,122,.18); color: var(--coral); }
+.chip.plan { background: rgba(185,192,218,.14); color: var(--muted); }
+
+/* slide 1 */
+.title-grid { display: grid; grid-template-columns: 1fr 24rem; gap: 6rem; align-items: center; }
+.title-grid .logo { width: 24rem; height: 24rem; filter: drop-shadow(0 2rem 3rem rgba(0,0,0,.35)); }
+.title-grid .lead { margin-top: 2rem; }
+.byline { margin-top: 2.4rem; font-size: 1.8rem; color: var(--text); font-weight: 600; }
+.byline span { color: var(--muted); font-weight: 500; }
+
+/* slide 2 */
+.timeline { display: grid; gap: 1.4rem; margin-bottom: 4rem; }
+.tl-row { display: grid; grid-template-columns: 11rem 1fr; align-items: baseline; gap: 2rem; font-size: 2.8rem; }
+.tl-row time { font-family: var(--mono); color: var(--mint); font-size: 2.4rem; }
+.tl-row.bad time { color: var(--coral); }
+.bar { display: flex; height: 3.6rem; border-radius: 1.2rem; overflow: hidden; max-width: 88rem; }
+.bar i { display: block; }
+.bar .study { flex: 4 1 0; background: var(--green); }
+.bar .scroll { flex: 47 1 0; background: var(--coral); }
+.legend { display: flex; gap: 3rem; margin-top: 1.2rem; font-size: 1.7rem; }
+.legend span::before { content: ""; display: inline-block; width: 1.2rem; height: 1.2rem; border-radius: .3rem; margin-right: .8rem; vertical-align: -.1rem; }
+.legend .l-study::before { background: var(--green); }
+.legend .l-scroll::before { background: var(--coral); }
+.dramatization { margin-top: 2.4rem; }
+
+/* slide 3 */
+.three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2.4rem; }
+.step-card { background: var(--panel); border: 1px solid var(--line); border-radius: 2rem; padding: 2.2rem; }
+.step-card .num { font-family: var(--display); font-weight: 800; font-size: 3.6rem; line-height: 1; color: var(--mint); }
+.step-card h3 { font-family: var(--display); font-size: 2.6rem; margin: .8rem 0 .6rem; line-height: 1.1; }
+.step-card p { color: var(--muted); font-size: 1.8rem; }
+.step-card svg { width: 4rem; height: 4rem; margin-bottom: .8rem; display: block; }
+.footnote { margin-top: 1.6rem; }
+
+/* slide 4 */
+.flow { display: grid; grid-template-columns: 1fr 7rem 1fr 7rem 1fr; align-items: stretch; gap: 0; }
+.node { background: var(--panel); border: 1px solid var(--line); border-radius: 2rem; padding: 2rem 2rem; display: flex; flex-direction: column; gap: 1.2rem; }
+.node .tag { font-size: 1.3rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--mint); }
+.node h3 { font-family: var(--display); font-size: 2.7rem; line-height: 1.05; }
+.node p { color: var(--muted); font-size: 1.5rem; }
+.node .cost { margin-top: auto; padding-top: 1rem; font-size: 1.4rem; color: var(--text); font-weight: 600; }
+.arrow { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .6rem; color: var(--mint); font-size: 1.3rem; font-weight: 700; text-align: center; }
+.arrow svg { width: 6rem; height: 2.4rem; }
+
+/* mock UI (light surfaces) */
+.agenda { background: #FFFFFF; color: #1B2240; border-radius: 1.4rem; padding: 1.6rem; width: 100%; }
+.ag-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 1rem; }
+.ag-head b { font-family: var(--display); font-size: 2rem; }
+.ag-head span { font-size: 1.2rem; color: #5A6280; }
+.task { display: flex; align-items: center; gap: 1.2rem; padding: .8rem 0; border-top: 1px solid #E7E9F0; font-size: 1.5rem; font-weight: 600; }
+.task em { margin-left: auto; font-style: normal; font-weight: 500; color: #5A6280; font-size: 1.3rem; }
+.hex { width: 2.6rem; height: 2.9rem; flex: none; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); background: #C9CEE0; display: grid; place-items: center; transition: background .4s; }
+.hex::after { content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: #7C86A8; }
+.hex svg { display: none; width: 1.4rem; height: 1.4rem; }
+.hex.inprog { background: #F2C14E; }
+.hex.inprog::after { background: #8A6400; }
+.hex.done { background: #2FA866; }
+.hex.done::after { display: none; }
+.hex.done svg { display: block; }
+.banner { display: flex; align-items: center; gap: 1rem; margin-top: .6rem; padding: 1.1rem 1.2rem; border-radius: .9rem; background: #DDF3E6; color: #14633A; font-weight: 700; font-size: 1.4rem; }
+.banner svg { width: 2rem; height: 2rem; flex: none; }
+.overdue { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: .8rem; padding: 1rem 1.2rem; border-radius: .9rem; background: #FCF1D2; color: #6B4A00; font-weight: 600; font-size: 1.35rem; }
+
+/* slide 6 */
+.compare { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; margin-bottom: 1.6rem; }
+.panel-label { display: flex; align-items: center; gap: 1rem; margin-bottom: .8rem; font-family: var(--display); font-size: 2.6rem; font-weight: 800; }
+.panel-note { margin-top: 1rem; font-size: 1.6rem; color: var(--muted); }
+.rules { display: grid; gap: .6rem; font-size: 1.5rem; color: var(--muted); max-width: 92rem; }
+.rules b { color: var(--text); }
+.ignored { font-size: 1.2rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #6B4A00; background: #F2C14E; border-radius: 99rem; padding: .2rem .8rem; }
+
+/* slide 7 */
+.tests { display: grid; gap: .55rem; }
+.test { display: grid; grid-template-columns: 11rem 26rem 1fr; gap: 1.6rem; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 1.4rem; padding: .7rem 1.8rem; font-size: 1.5rem; line-height: 1.3; }
+.test b { font-weight: 700; }
+.test span { color: var(--muted); }
+
+/* slide 8 */
+.two { display: grid; grid-template-columns: 1.15fr 1fr; gap: 3rem; }
+.list { display: grid; gap: .7rem; }
+.li { display: flex; align-items: center; justify-content: space-between; gap: 1.4rem; background: var(--panel); border: 1px solid var(--line); border-radius: 1.4rem; padding: .9rem 1.8rem; font-size: 1.6rem; font-weight: 600; }
+.li small { display: block; font-size: 1.25rem; color: var(--muted); font-weight: 400; }
+.limits { background: transparent; border: 1px dashed var(--line); border-radius: 2rem; padding: 2.6rem; }
+.limits h3 { font-family: var(--display); font-size: 2.8rem; margin-bottom: 1.4rem; }
+.limits p { color: var(--muted); font-size: 1.7rem; margin-bottom: 1.2rem; }
+
+/* slide 9 */
+.close-grid { display: grid; grid-template-columns: 1fr 26rem; gap: 7rem; align-items: center; }
+.qr { background: #FFFFFF; border-radius: 2rem; padding: 1.6rem; }
+.qr svg { display: block; width: 100%; height: auto; }
+.url { font-family: var(--mono); font-size: 2rem; color: var(--mint); margin-top: 2.4rem; word-break: break-all; }
+.disclaimer { margin-top: 3.6rem; }
+
+/* walkthrough (slide 5) */
+.walk-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 3rem; margin-bottom: 1.6rem; }
+.walk-head h2 { margin-bottom: 0; font-size: 4.6rem; }
+.walk-head .small { max-width: 34rem; text-align: right; }
+.stage { display: grid; grid-template-columns: 44rem 1fr 15rem; gap: 3rem; align-items: center; }
+.laptop { background: #E9ECF4; border-radius: 1.4rem; overflow: hidden; border: .25rem solid #4A5584; color: #1B2240; }
+.lt-bar { display: flex; align-items: center; gap: 1.2rem; padding: .9rem 1.2rem; background: #D4D9E8; }
+.lt-bar .d3 { width: 3.6rem; height: .9rem; background: radial-gradient(circle, #8A94B8 .38rem, transparent .42rem) 0 0 / 1.2rem .9rem repeat-x; }
+.lt-url { flex: 1; background: #FFFFFF; border-radius: 99rem; padding: .3rem 1.2rem; font-size: 1.2rem; color: #5A6280; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.lt-ext { position: relative; width: 2.6rem; height: 2.6rem; flex: none; }
+.lt-ext .logo { width: 2.6rem; height: 2.6rem; }
+.lt-ext i { position: absolute; right: -.9rem; top: -.8rem; background: #1F9D5C; color: #fff; font-style: normal; font-weight: 800; font-size: 1rem; padding: .1rem .5rem; border-radius: .6rem; opacity: 0; transform: scale(.6); transition: opacity .3s, transform .3s; }
+.lt-ext.on i { opacity: 1; transform: scale(1); }
+.lt-body { padding: 1.4rem; min-height: 21.5rem; }
+.lt-body .banner { max-height: 0; padding-top: 0; padding-bottom: 0; margin-top: 0; opacity: 0; overflow: hidden; transition: max-height .4s, opacity .4s, padding .4s, margin .4s; }
+.lt-body .banner.show { max-height: 6rem; padding: 1.1rem 1.2rem; margin-top: .6rem; opacity: 1; }
+.switch { text-align: center; }
+.sw-label { font-size: 1.3rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.sw-state { font-family: var(--display); font-weight: 800; font-size: 3.6rem; line-height: 1.1; margin: .6rem 0 1.2rem; padding: 1rem 0; border-radius: 1.6rem; border: .25rem solid; transition: color .3s, border-color .3s, background .3s; }
+.sw-state.locked { color: var(--coral); border-color: var(--coral); background: rgba(244,144,122,.1); }
+.sw-state.unlocked { color: var(--mint); border-color: var(--mint); background: rgba(127,212,166,.12); }
+.sw-log { list-style: none; padding: 0; display: grid; gap: .5rem; text-align: left; font-family: var(--mono); font-size: 1.2rem; color: var(--muted); min-height: 9rem; }
+.sw-log li { background: rgba(18,23,45,.55); border-radius: .7rem; padding: .5rem .8rem; }
+.sw-log li b { color: var(--text); font-weight: 600; }
+
+.phone { position: relative; width: 15rem; height: 30rem; background: #0A0D1B; border-radius: 2.6rem; border: .2rem solid #5A669A; padding: .8rem; justify-self: center; }
+.phone::before { content: ""; position: absolute; top: 1.3rem; left: 50%; transform: translateX(-50%); width: 4rem; height: 1.2rem; border-radius: 99rem; background: #000; z-index: 3; }
+.screen { position: relative; width: 100%; height: 100%; border-radius: 1.9rem; overflow: hidden; background: #000; }
+.scr { position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: opacity .25s; }
+.scr.on { opacity: 1; }
+.home { background: linear-gradient(165deg, #2B3A78 0%, #1F6F5A 100%); padding: 3.6rem .9rem 1rem; }
+.apps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.1rem .4rem; justify-items: center; }
+.app { display: grid; justify-items: center; gap: .3rem; font-size: .85rem; color: #fff; }
+.app .ic { width: 3.3rem; height: 3.3rem; border-radius: .9rem; }
+.app.insta .ic { background: linear-gradient(45deg, #F9A03F, #E4405F 55%, #8A3AB9); position: relative; }
+.app.insta .ic::after { content: ""; position: absolute; inset: .8rem; border: .2rem solid #fff; border-radius: .7rem; }
+.sheet { position: absolute; left: .6rem; right: .6rem; bottom: .8rem; background: rgba(243,244,248,.97); color: #1B2240; border-radius: 1.4rem; padding: 1.1rem; display: grid; gap: .6rem; text-align: center; }
+.dim { position: absolute; inset: 0; background: rgba(0,0,0,.4); }
+.sheet p { font-size: 1.15rem; font-weight: 700; line-height: 1.25; }
+.sheet .b { background: #fff; border-radius: .8rem; padding: .6rem .4rem; font-size: 1.1rem; font-weight: 600; color: #1B64D6; }
+.sheet .b.o { color: #C0392B; }
+.flash { background: linear-gradient(45deg, #F9A03F, #E4405F 55%, #8A3AB9); display: grid; place-items: center; font-family: var(--display); font-weight: 800; font-size: 1.8rem; }
+.emerg { background: #1B2240; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 1.4rem; gap: .8rem; }
+.emerg .logo { width: 3.6rem; height: 3.6rem; }
+.emerg small { font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: #C9CEE0; }
+.emerg strong { font-size: 1.45rem; line-height: 1.15; }
+.emerg em { font-style: normal; font-weight: 800; font-size: 2.2rem; color: #7FD4A6; }
+.feed { background: #fff; color: #1B2240; padding: 3.2rem 0 0; }
+.feed header { padding: 0 1rem .6rem; font-family: var(--display); font-weight: 800; font-size: 1.6rem; }
+.feed .post { height: 8.2rem; margin: .5rem; border-radius: .8rem; background: linear-gradient(135deg, #DDE1EF, #EEF0F7); }
+.feed { display: flex; flex-direction: column; }
+.feedwin { flex: 1; overflow: hidden; position: relative; }
+.feedreel { animation: feedscroll 10s linear infinite; animation-play-state: paused; }
+#scrFeed.on .feedreel { animation-play-state: running; }
+@keyframes feedscroll { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+.feedreel .post { height: auto; background: none; margin: .4rem .5rem 1rem; }
+.feedreel .ph { display: flex; align-items: center; gap: .5rem; margin-bottom: .4rem; }
+.feedreel .ph i { width: 1.6rem; height: 1.6rem; border-radius: 50%; background: linear-gradient(135deg,#F58529,#8134AF); }
+.feedreel .ph b { width: 5rem; height: .6rem; border-radius: 99rem; background: #DDE1EF; }
+.feedreel .pic { height: 9rem; border-radius: .7rem; }
+.feedreel .lk { display: flex; gap: .4rem; margin-top: .4rem; }
+.feedreel .lk b { width: 1.2rem; height: 1.2rem; border-radius: 50%; border: .18rem solid #1B2240; }
+.feed .earned { margin: .5rem; padding: .5rem .8rem; border-radius: .7rem; background: #DDF3E6; color: #14633A; font-weight: 700; font-size: 1.1rem; }
+
+.walk-foot { display: grid; grid-template-columns: 1fr auto; gap: 3rem; align-items: center; margin-top: 2rem; }
+.cap { font-size: 1.9rem; min-height: 5.6rem; max-width: 56rem; }
+.steps { display: flex; flex-wrap: wrap; gap: .8rem; justify-content: flex-end; max-width: 50rem; }
+.pill { border: 1px solid var(--line); background: var(--panel); border-radius: 99rem; padding: .6rem 1.3rem; font-size: 1.4rem; font-weight: 600; color: var(--muted); }
+.pill[aria-current="true"] { background: var(--mint); color: #0F2A1B; border-color: var(--mint); }
+.pill.primary { background: var(--green); color: #fff; border-color: var(--green); }
+.pill.primary:disabled { opacity: .45; cursor: default; }
+
+/* chrome: nav and notes */
+.nav { position: fixed; left: 50%; bottom: 1.6rem; transform: translateX(-50%); display: flex; align-items: center; gap: 1.4rem; background: rgba(18,23,45,.88); border: 1px solid var(--line); border-radius: 99rem; padding: .7rem 1.4rem; z-index: 5; backdrop-filter: blur(6px); }
+.navbtn { width: 3.4rem; height: 3.4rem; border-radius: 50%; border: 1px solid var(--line); background: var(--panel); display: grid; place-items: center; }
+.navbtn svg { width: 1.6rem; height: 1.6rem; }
+.navbtn:disabled { opacity: .35; cursor: default; }
+.dots { display: flex; gap: .8rem; align-items: center; }
+.dot { width: 1.1rem; height: 1.1rem; border-radius: 99rem; border: 0; padding: 0; background: var(--line); transition: width .2s, background .2s; }
+.dot[aria-current="true"] { width: 3rem; background: var(--mint); }
+.count { font-family: var(--mono); font-size: 1.3rem; color: var(--muted); min-width: 4.4rem; text-align: center; }
+.keys { position: fixed; right: 2rem; bottom: 2.2rem; display: none; font-size: 1.2rem; color: var(--muted); z-index: 4; }
+.notes { position: fixed; left: 2rem; bottom: 2rem; width: 42rem; background: #FFFFFF; color: #1B2240; border-radius: 1.2rem; padding: 1.2rem 1.6rem; font-size: 1.4rem; line-height: 1.4; z-index: 6; display: none; box-shadow: 0 1rem 3rem rgba(0,0,0,.4); }
+.notes.show { display: block; }
+.notes b { font-family: var(--mono); font-size: 1.2rem; display: block; margin-bottom: .3rem; color: #14633A; }
+
+
+
+.progress { position: fixed; left: 0; top: 0; height: .4rem; width: calc(var(--g, 0) * 100%); background: linear-gradient(90deg, var(--green), var(--mint)); z-index: 7; }
+body::before { content: ""; position: fixed; inset: -20%; z-index: -1; pointer-events: none; background: radial-gradient(40% 40% at calc(20% + var(--g, 0) * 60%) 30%, rgba(31,157,92,.22), transparent 70%); }
+/* story transitions: each slide enters the way the user would act */
+.slide.show { visibility: visible; }
+.slide.cur { z-index: 2; }
+.slide .reveal { opacity: 0; transform: translateY(2.4rem) scale(.97); transition: opacity .6s cubic-bezier(.2,.7,.2,1), transform .7s cubic-bezier(.2,.7,.2,1); transition-delay: calc(var(--i, 0) * 90ms + 380ms); }
+.slide.active .reveal { opacity: 1; transform: none; }
+.bar i { transform-origin: left; transform: scaleX(0); transition: transform .9s cubic-bezier(.2,.7,.2,1) .8s; }
+.slide.active .bar i { transform: none; }
+.slide .inner { transition: opacity .5s .2s, transform .7s cubic-bezier(.2,.7,.2,1) .2s; }
+:root { --ease: cubic-bezier(.65,0,.25,1); --dur: 950ms; }
+@keyframes k-swipe-out { to { transform: translateY(-104%); } }
+@keyframes k-swipe-in { from { transform: scale(.9); opacity: .2; filter: blur(8px); } to { transform: none; opacity: 1; filter: none; } }
+@keyframes k-tap-in { from { clip-path: circle(0% at 50% 62%); } to { clip-path: circle(150% at 50% 62%); } }
+@keyframes k-tap-out { to { transform: scale(1.12); opacity: .35; } }
+@keyframes k-pan-in { from { transform: translateX(100%); } to { transform: none; } }
+@keyframes k-pan-out { to { transform: translateX(-35%) scale(.94); opacity: .3; } }
+@keyframes k-zoom-in { from { transform: scale(1.3); opacity: 0; filter: blur(10px); } to { transform: none; opacity: 1; filter: none; } }
+@keyframes k-zoom-out { to { transform: scale(.82); opacity: 0; } }
+@keyframes k-sheet-in { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes k-sheet-out { to { transform: scale(.93); opacity: .45; filter: brightness(.6); } }
+@keyframes k-flash-in { from { opacity: 0; filter: brightness(2.2) saturate(1.6); } to { opacity: 1; filter: none; } }
+@keyframes k-flash-out { to { opacity: 0; } }
+@keyframes k-back-in { from { transform: translateX(-100%); } to { transform: none; } }
+@keyframes k-back-out { to { transform: translateX(30%) scale(.95); opacity: .3; } }
+.slide[class*="in-"] { animation-duration: var(--dur); animation-timing-function: var(--ease); animation-fill-mode: both; z-index: 3; }
+.slide[class*="out-"] { animation-duration: var(--dur); animation-timing-function: var(--ease); animation-fill-mode: both; z-index: 2; }
+.in-swipeup { animation-name: k-swipe-in; z-index: 2 !important; } .out-swipeup { animation-name: k-swipe-out; z-index: 4 !important; border-radius: 0 0 4rem 4rem; box-shadow: 0 3rem 6rem rgba(0,0,0,.5); }
+.in-tap { animation-name: k-tap-in; } .out-tap { animation-name: k-tap-out; }
+.in-pan { animation-name: k-pan-in; } .out-pan { animation-name: k-pan-out; }
+.in-zoom { animation-name: k-zoom-in; } .out-zoom { animation-name: k-zoom-out; }
+.in-sheet { animation-name: k-sheet-in; border-radius: 3rem 3rem 0 0; } .out-sheet { animation-name: k-sheet-out; }
+.in-flash { animation-name: k-flash-in; } .out-flash { animation-name: k-flash-out; }
+.in-back { animation-name: k-back-in; } .out-back { animation-name: k-back-out; }
+.slide[class*="in-"] { background: var(--navy); }
+.slide.in-sheet, .slide.in-swipeup { box-shadow: 0 -2rem 5rem rgba(0,0,0,.45); }
+
+
+.streak-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 6rem; align-items: center; }
+.bul { list-style: none; padding: 0; display: grid; gap: 1.6rem; font-size: 2rem; color: var(--muted); }
+.bul b { color: var(--text); }
+.popwrap { position: relative; justify-self: center; }
+.streak-lead { margin-top: 2rem; max-width: 34ch; }
+.chip.example { display: flex; width: max-content; margin: 0 0 1.2rem auto; background: rgba(242,193,78,.18); color: var(--amber); }
+.popup { width: 32rem; background: #FFFFFF; color: #1B2240; border-radius: 1.8rem; padding: 2rem; box-shadow: 0 2rem 4rem rgba(0,0,0,.45); display: grid; gap: 1.4rem; }
+.pop-head { display: flex; align-items: center; gap: 1rem; font-family: var(--display); font-size: 2rem; }
+.pop-head .logo { width: 3.4rem; height: 3.4rem; }
+.pop-state { display: flex; align-items: center; gap: .8rem; background: #DDF3E6; color: #14633A; font-weight: 800; font-size: 1.5rem; padding: 1rem 1.2rem; border-radius: 1rem; }
+.pop-state svg { width: 2rem; height: 2rem; }
+.pop-streak { display: flex; align-items: center; gap: 1rem; font-weight: 700; font-size: 1.9rem; }
+.pop-streak svg { width: 3rem; height: 3rem; }
+.pop-note { font-size: 1.3rem; color: #5A6280; }
+@media (max-width: 760px) { .streak-grid { grid-template-columns: 1fr; gap: 3rem; } }
+
+/* hud: the user's lock state follows the story */
+.hud { position: fixed; top: 1.3rem; right: 2rem; z-index: 8; display: flex; align-items: center; gap: 1rem; padding: .5rem 1.4rem .5rem .9rem; border-radius: 99rem; background: rgba(18,23,45,.8); border: 1px solid var(--line); font-size: 1.3rem; font-weight: 700; letter-spacing: .06em; backdrop-filter: blur(6px); transition: border-color .4s, background .4s; }
+.hud svg { width: 2rem; height: 2rem; transition: transform .5s; }
+.hud .st { text-transform: uppercase; transition: color .4s; }
+.hud .tm { font-family: var(--mono); font-weight: 500; color: var(--muted); }
+.hud.locked .st, .hud.locked svg { color: var(--coral); }
+.hud.unlocked { border-color: var(--mint); background: rgba(31,157,92,.25); }
+.hud.unlocked .st, .hud.unlocked svg { color: var(--mint); }
+.hud.pop { animation: k-pop .7s var(--ease); }
+@keyframes k-pop { 40% { transform: scale(1.18); } }
+.hud .shackle { transform-origin: 16px 10px; transition: transform .45s cubic-bezier(.3,1.6,.5,1); }
+.hud.unlocked .shackle { transform: translate(0, -2px) rotate(-28deg); }
+.flashfx { position: fixed; inset: 0; z-index: 9; pointer-events: none; opacity: 0; background: radial-gradient(circle at 50% 55%, rgba(127,212,166,.85), rgba(31,157,92,.5) 55%, transparent 80%); }
+.flashfx.go { animation: k-flashfx .9s ease-out; }
+@keyframes k-flashfx { 0% { opacity: 0; } 25% { opacity: 1; } 100% { opacity: 0; } }
+.study { background: #F3F4F8; color: #1B2240; padding: 3.2rem 0 0; }
+.study header { padding: 0 1rem .6rem; font-family: var(--display); font-weight: 800; font-size: 1.5rem; }
+.st-card { margin: .5rem; padding: 1rem; border-radius: 1rem; background: #fff; display: grid; gap: .6rem; }
+.st-card b { font-size: 1.15rem; }
+.st-card .task { font-size: 1rem; gap: .6rem; padding: .5rem 0; }
+.st-card .task em { font-size: .85rem; }
+.st-card .hex { width: 1.6rem; height: 1.8rem; }
+.st-card .hex::after { width: .35rem; height: .35rem; }
+.pill.branch { border-style: dashed; }
+.demo-cue h2 { margin-bottom: 1rem; }
+.demo-cue .lead { margin-bottom: 2.6rem; }
+.lockclock { font-family: var(--display); font-weight: 600; font-size: 2.4rem; color: var(--muted); letter-spacing: .02em; margin-bottom: 1rem; }
+.swipehint { margin-top: 2rem; display: inline-flex; align-items: center; gap: 1rem; font-size: 1.5rem; color: var(--muted); }
+.swipehint i { display: block; width: 2.2rem; height: 3.4rem; border: .2rem solid var(--muted); border-radius: 1.2rem; position: relative; }
+.swipehint i::after { content: ""; position: absolute; left: 50%; top: .6rem; width: .5rem; height: .5rem; margin-left: -.25rem; border-radius: 50%; background: var(--mint); animation: k-nudge 1.6s ease-in-out infinite; }
+@keyframes k-nudge { 0% { transform: translateY(1.4rem); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(-.3rem); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation-duration: .01ms !important; }
+}
+
+@media (max-width: 760px) {
+  html { font-size: 2.4vw; }
+  .slide { justify-content: flex-start; align-items: stretch; padding: 2.4rem 2rem 10rem; overflow-y: auto; }
+  h1 { font-size: 7rem; } h2 { font-size: 4.2rem; margin-bottom: 2rem; }
+  .title-grid, .three, .compare, .two, .close-grid { grid-template-columns: 1fr; gap: 2rem; }
+  .title-grid .logo { width: 12rem; height: 12rem; order: -1; }
+  .flow { grid-template-columns: 1fr; gap: 1rem; }
+  .arrow svg { transform: rotate(90deg); } .arrow { padding: .4rem 0; }
+  .tl-row { grid-template-columns: 8rem 1fr; font-size: 2.2rem; } .tl-row time { font-size: 1.9rem; }
+  .test { grid-template-columns: 1fr; gap: .6rem; }
+  .stage { grid-template-columns: 1fr; gap: 2rem; }
+  .walk-head, .walk-foot { display: block; } .walk-head .small { text-align: left; margin-top: 1rem; max-width: none; }
+  .steps { justify-content: flex-start; margin-top: 1.4rem; max-width: none; }
+  .keys { display: none; }
+  .notes { width: calc(100% - 4rem); }
+  .qr { width: 26rem; }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="logo" viewBox="0 0 120 120"><rect width="120" height="120" rx="28" fill="#1F9D5C"></rect><path d="M42 54 V42 a18 18 0 0 1 36 0 V54" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round"></path><rect x="30" y="52" width="60" height="46" rx="11" fill="#FFFFFF"></rect><path d="M49 64 l11 9 l11 -9" fill="none" stroke="#1B2240" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"></path><path d="M49 77 l11 9 l11 -9" fill="none" stroke="#1B2240" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"></path></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6.5 6.5l11 11M17.5 6.5l-11 11" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+    <symbol id="i-dash" viewBox="0 0 24 24"><path d="M6 12h12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+  </defs>
+</svg>
+
+<div class="progress" aria-hidden="true"></div>
+<div class="hud locked" id="hud" aria-live="polite"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9.5" rx="2.4" fill="currentColor"/><path class="shackle" d="M8 11V8a4 4 0 018 0v3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span class="st" id="hudSt">Locked</span><span class="tm" id="hudTm">9:00 AM</span></div>
+<div class="flashfx" id="flashfx" aria-hidden="true"></div>
+<main class="deck" id="deck">
+
+  <!-- 1 Title -->
+  <section class="slide" id="s1" data-hud="locked" data-time="9:00 AM" aria-label="Title" data-notes="0:20 Introduce yourselves. One line: it keeps your social apps locked until today's study plan is done. Before class: reset link opened on the phone (switch LOCKED), phone on cellular, Do Not Disturb on, Becker tab open with one MCQ left.">
+    <div class="inner title-grid">
+      <div>
+        <h1>Earn Your Scroll</h1>
+        <p class="lead">A tool that keeps your social apps locked until you finish today's CPA study plan.</p>
+        <p class="byline">Campbell and Carson <span>· MPA students at UT Austin</span></p>
+        <p class="swipehint"><i></i>Press → to swipe up and unlock</p>
+      </div>
+      <svg class="logo" role="img" aria-label="Earn Your Scroll logo: a padlock with a down arrow"><use href="#logo"/></svg>
+    </div>
+  </section>
+
+  <!-- 2 Problem -->
+  <section class="slide" id="s2" data-hud="locked" data-time="9:04 AM" data-enter="swipeup" aria-label="The problem" data-notes="0:40 Quick laugh. Everyone studying for the CPA knows this one.">
+    <div class="inner">
+      <p class="eyebrow">The problem</p>
+      <h2>A typical study session</h2>
+      <div class="timeline">
+        <div class="reveal tl-row"><time>9:00</time><span>Open the study plan. Goal: two hours.</span></div>
+        <div class="reveal tl-row"><time>9:04</time><span>Quick check of Instagram.</span></div>
+        <div class="reveal tl-row bad"><time>9:51</time><span>Still scrolling. The lecture video is paused.</span></div>
+      </div>
+      <div class="bar" role="img" aria-label="Of 51 minutes, 4 were studying and 47 were scrolling"><i class="study"></i><i class="scroll"></i></div>
+      <div class="legend"><span class="l-study">Studying: 4 min</span><span class="l-scroll">Scrolling: 47 min</span></div>
+    </div>
+  </section>
+
+  <!-- 3 Idea -->
+  <section class="slide" id="s3" data-hud="locked" data-time="9:05 AM" data-enter="tap" aria-label="The idea" data-notes="0:40 Three beats: locked by default, study, unlocked until midnight. Mention any apps work, not just Instagram.">
+    <div class="inner">
+      <p class="eyebrow">The idea</p>
+      <h2>Finish the plan. Then the feed is yours.</h2>
+      <div class="three">
+        <div class="step-card reveal">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="#F4907A"/><path d="M8 10.5V8a4 4 0 018 0v2.5" fill="none" stroke="#F4907A" stroke-width="2.2" stroke-linecap="round"/></svg>
+          <span class="num">1</span>
+          <h3>Locked by default</h3>
+          <p>Open Instagram before you've studied and you land on the Home Screen.</p>
+        </div>
+        <div class="step-card reveal">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5.5h9a3 3 0 013 3V19H8a3 3 0 01-3-3V5.5z" fill="none" stroke="#7FD4A6" stroke-width="2.2" stroke-linejoin="round"/><path d="M9 11.5l2.2 2.2L15 9.8" fill="none" stroke="#7FD4A6" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="num">2</span>
+          <h3>Do today's tasks</h3>
+          <p>Finish everything on the day's study plan, the same plan you were going to do anyway.</p>
+        </div>
+        <div class="step-card reveal">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="#7FD4A6"/><path d="M8 10.5V8a4 4 0 017.6-1.7" fill="none" stroke="#7FD4A6" stroke-width="2.2" stroke-linecap="round"/></svg>
+          <span class="num">3</span>
+          <h3>Unlocked until midnight</h3>
+          <p>No button to press. Tomorrow it locks again by itself.</p>
+        </div>
+      </div>
+      <p class="small footnote">Instagram is our example. You pick the apps.</p>
+    </div>
+  </section>
+
+  <!-- 4 Live demo cue -->
+  <section class="slide" id="s4" data-hud="locked" data-time="Live demo" data-enter="zoom" aria-label="Live demo" data-notes="2:30 LIVE DEMO. Press Esc or F11 to leave full screen so the extension icon shows, then Ctrl+Tab to Becker. (1) Popup says LOCKED. (2) Phone: open Instagram, the menu pops up. Tap OK fine, the Becker app opens. Open Instagram again, tap Override for the joke page. (3) Finish the last task (the MCQs or the video), then click Home. (4) Banner shows, badge says ON, popup says UNLOCKED. (5) Open Instagram, it opens. Come back here and press the right arrow. If anything breaks, just press the right arrow. The next slide replays the whole thing.">
+    <div class="inner demo-cue">
+      <p class="eyebrow">Live demo</p>
+      <h2>Let's earn a scroll.</h2>
+      <p class="lead">Today's study tasks are the only thing between us and Instagram.</p>
+      <div class="three">
+        <div class="step-card reveal">
+          <span class="num">1</span>
+          <h3>Locked</h3>
+          <p>Try to open Instagram before studying.</p>
+        </div>
+        <div class="step-card reveal">
+          <span class="num">2</span>
+          <h3>Study</h3>
+          <p>Finish today's tasks.</p>
+        </div>
+        <div class="step-card reveal">
+          <span class="num">3</span>
+          <h3>Scroll</h3>
+          <p>Same tap. This time it opens.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 Replay -->
+  <section class="slide" id="s5" data-hud="locked" data-time="Replay" data-enter="pan" aria-label="Walkthrough" data-walk="1" data-notes="1:30 Say: here is what just happened behind the scenes. Press Enter for each step and point at the switch in the middle, the part you cannot see live. Start, Open app (menu), OK fine (study app opens), Override (joke page), Finish tasks (banner, badge ON, switch flips), Open app again (works). If the live demo failed, say: here is what you would have seen.">
+    <div class="inner">
+      <div class="walk-head">
+        <div><p class="eyebrow">Behind the scenes</p><h2>What just happened</h2></div>
+        <p class="small">Click a step, or press Enter for the next one. R resets.</p>
+      </div>
+      <div class="stage">
+        <div class="laptop" aria-label="Laptop showing the study plan home page">
+          <div class="lt-bar">
+            <span class="d3" aria-hidden="true"></span>
+            <span class="lt-url">study plan · home</span>
+            <span class="lt-ext" id="ext"><svg class="logo" aria-label="Earn Your Scroll extension"><use href="#logo"/></svg><i>ON</i></span>
+          </div>
+          <div class="lt-body">
+            <div class="agenda">
+              <div class="ag-head"><b>Today's agenda</b><span>2 tasks</span></div>
+              <div class="task"><span class="hex inprog" id="h1"><svg><use href="#i-check"/></svg></span>Concept Videos<em>1h 30m</em></div>
+              <div class="task"><span class="hex inprog" id="h2"><svg><use href="#i-check"/></svg></span>Multiple-choice questions<em>45m</em></div>
+              <div class="banner" id="banner"><svg><use href="#i-check"/></svg>You have finished all your tasks of the day!</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="switch" aria-live="polite">
+          <p class="sw-label">The switch</p>
+          <p class="sw-state locked" id="swState">LOCKED</p>
+          <ol class="sw-log" id="swLog"></ol>
+        </div>
+
+        <div class="phone" aria-label="iPhone">
+          <div class="screen">
+            <div class="scr home on" id="scrHome">
+              <div class="apps">
+                <div class="app"><div class="ic" style="background:#3B82F6"></div>Mail</div>
+                <div class="app"><div class="ic" style="background:#34A853"></div>Maps</div>
+                <div class="app"><div class="ic" style="background:#F2C14E"></div>Notes</div>
+                <div class="app"><div class="ic" style="background:#E5E7EB"></div>Photos</div>
+                <div class="app insta"><div class="ic"></div>Instagram</div>
+                <div class="app"><div class="ic" style="background:#EF4444"></div>Music</div>
+                <div class="app"><div class="ic" style="background:#6366F1"></div>Clock</div>
+                <div class="app"><div class="ic" style="background:#14B8A6"></div>Wallet</div>
+                <div class="app"><div class="ic" style="background:#9CA3AF"></div>Settings</div>
+              </div>
+            </div>
+            <div class="scr flash" id="scrFlash">Instagram</div>
+            <div class="scr" id="scrMenu">
+              <div class="dim"></div>
+              <div class="sheet">
+                <p>Not so fast. Finish your study tasks first.</p>
+                <div class="b">OK fine</div>
+                <div class="b o">Override: Instagram emergency</div>
+              </div>
+            </div>
+            <div class="scr study" id="scrStudy">
+              <header>Study app</header>
+              <div class="st-card">
+                <b>Today's agenda</b>
+                <div class="task"><span class="hex inprog"><svg><use href="#i-check"/></svg></span>Concept Videos<em>1h 30m</em></div>
+                <div class="task"><span class="hex inprog"><svg><use href="#i-check"/></svg></span>Multiple-choice questions<em>45m</em></div>
+              </div>
+            </div>
+            <div class="scr emerg" id="scrEmerg">
+              <svg class="logo" aria-hidden="true"><use href="#logo"/></svg>
+              <small>Emergency override request received</small>
+              <strong>There is no such thing as an Instagram emergency.</strong>
+              <em>Go study.</em>
+            </div>
+            <div class="scr feed" id="scrFeed">
+              <header>Instagram</header>
+              <div class="earned">Your feed. Earned.</div>
+              <div class="feedwin"><div class="feedreel"><div class="post"><div class="ph"><i></i><b></b></div><div class="pic" style="background:linear-gradient(135deg,#F58529,#DD2A7B)"></div><div class="lk"><b></b><b></b></div></div><div class="post"><div class="ph"><i></i><b></b></div><div class="pic" style="background:linear-gradient(135deg,#4FACFE,#00F2FE)"></div><div class="lk"><b></b><b></b></div></div><div class="post"><div class="ph"><i></i><b></b></div><div class="pic" style="background:linear-gradient(135deg,#43E97B,#38F9D7)"></div><div class="lk"><b></b><b></b></div></div><div class="post"><div class="ph"><i></i><b></b></div><div class="pic" style="background:linear-gradient(135deg,#FA709A,#FEE140)"></div><div class="lk"><b></b><b></b></div></div><div class="post"><div class="ph"><i></i><b></b></div><div class="pic" style="background:linear-gradient(135deg,#A18CD1,#FBC2EB)"></div><div class="lk"><b></b><b></b></div></div><div class="post"><div class="ph"><i></i><b></b></div><div class="pic" style="background:linear-gradient(135deg,#F6D365,#FDA085)"></div><div class="lk"><b></b><b></b></div></div><div class="post"><div class="ph"><i></i><b></b></div><div class="pic" style="background:linear-gradient(135deg,#F58529,#DD2A7B)"></div><div class="lk"><b></b><b></b></div></div><div class="post"><div class="ph"><i></i><b></b></div><div class="pic" style="background:linear-gradient(135deg,#4FACFE,#00F2FE)"></div><div class="lk"><b></b><b></b></div></div><div class="post"><div class="ph"><i></i><b></b></div><div class="pic" style="background:linear-gradient(135deg,#43E97B,#38F9D7)"></div><div class="lk"><b></b><b></b></div></div><div class="post"><div class="ph"><i></i><b></b></div><div class="pic" style="background:linear-gradient(135deg,#FA709A,#FEE140)"></div><div class="lk"><b></b><b></b></div></div><div class="post"><div class="ph"><i></i><b></b></div><div class="pic" style="background:linear-gradient(135deg,#A18CD1,#FBC2EB)"></div><div class="lk"><b></b><b></b></div></div><div class="post"><div class="ph"><i></i><b></b></div><div class="pic" style="background:linear-gradient(135deg,#F6D365,#FDA085)"></div><div class="lk"><b></b><b></b></div></div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="walk-foot">
+        <p class="cap" id="cap" aria-live="polite"></p>
+        <div class="steps" id="steps" role="group" aria-label="Walkthrough steps">
+          <button class="pill" data-step="0">1 Start</button>
+          <button class="pill" data-step="1">2 Open app</button>
+          <button class="pill branch" data-step="2">3a OK fine</button>
+          <button class="pill branch" data-step="3">3b Override</button>
+          <button class="pill" data-step="4">4 Finish tasks</button>
+          <button class="pill" data-step="5">5 Open app again</button>
+          <button class="pill primary" id="next">Next step</button>
+          <button class="pill" id="reset">Reset</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 What it looks for -->
+  <section class="slide" id="s6" data-hud="unlocked" data-time="4:31 PM" data-enter="sheet" aria-label="What the extension looks for" data-notes="0:30 Show the difference. Tasks still in progress, no banner, nothing happens. Every task done, the green banner shows, and that is the only thing the extension looks for.">
+    <div class="inner">
+      <p class="eyebrow">What the extension sees</p>
+      <h2>One thing: the green banner</h2>
+      <div class="compare">
+        <div>
+          <div class="panel-label"><span class="chip bad"><svg><use href="#i-clock"/></svg>Not done</span></div>
+          <div class="agenda">
+            <div class="ag-head"><b>Today's agenda</b><span>2 tasks</span></div>
+            <div class="task"><span class="hex inprog"><svg><use href="#i-check"/></svg></span>Concept Videos<em>1h 30m</em></div>
+            <div class="task"><span class="hex inprog"><svg><use href="#i-check"/></svg></span>Multiple-choice questions<em>45m</em></div>
+          </div>
+          <p class="panel-note">Yellow hexagons mean still in progress. No banner, so nothing happens.</p>
+        </div>
+        <div>
+          <div class="panel-label"><span class="chip ok"><svg><use href="#i-check"/></svg>Done</span></div>
+          <div class="agenda">
+            <div class="ag-head"><b>Today's agenda</b><span>2 tasks</span></div>
+            <div class="task"><span class="hex done"><svg><use href="#i-check"/></svg></span>Concept Videos<em>1h 30m</em></div>
+            <div class="task"><span class="hex done"><svg><use href="#i-check"/></svg></span>Multiple-choice questions<em>45m</em></div>
+            <div class="banner"><svg><use href="#i-check"/></svg>You have finished all your tasks of the day!</div>
+          </div>
+          <p class="panel-note">Banner shows. The extension visits the done link.</p>
+        </div>
+      </div>
+      <div class="rules">
+        <p><b>The banner is the only signal.</b> It shows up when every task on today's agenda is done.</p>
+        <p><b>It reads the page in your own signed-in Chrome.</b> No password, no login bot.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 Streak -->
+  <section class="slide" id="s7" aria-label="Study streak" data-hud="unlocked" data-time="4:32 PM" data-enter="flash" data-notes="0:30 Every day you finish adds to your streak. Miss a whole day and it starts over.">
+    <div class="inner">
+      <div class="streak-grid">
+        <div>
+          <p class="eyebrow">Streaks</p>
+          <h2>Keep the streak alive</h2>
+          <p class="lead streak-lead reveal">Every day you finish adds one. Miss a whole day and it starts over.</p>
+        </div>
+        <div class="popwrap reveal">
+          <span class="chip plan example">Example</span>
+          <div class="popup">
+            <div class="pop-head"><svg class="logo" aria-hidden="true"><use href="#logo"/></svg><b>Earn Your Scroll</b></div>
+            <div class="pop-state"><svg><use href="#i-check"/></svg>UNLOCKED until midnight</div>
+            <div class="pop-streak"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c.6 3-1.2 4.3-2.6 6C8 10.2 7 11.8 7 14a5 5 0 0010 0c0-1.7-.7-3-1.6-4.2-.2 1.2-.9 1.9-1.7 2.2.7-3.4-.6-7-1.7-9.5z" fill="#F2994A"/><path d="M12 22a3 3 0 01-3-3c0-1.8 1.5-2.6 2.2-4 .6 1 1.2 1.4 1.7 2.3.5.9.1 2.7-.9 4.7z" fill="#F2C14E"/></svg><span>5-day study streak</span></div>
+            <p class="pop-note">Done link saved</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8 Roadmap -->
+  <section class="slide" id="s8" data-hud="unlocked" data-time="5:00 PM" data-enter="pan" aria-label="Making it easy for you" data-notes="0:30 Where it lives and what's next. Everything is live. The extension is on the Chrome Web Store (unlisted, so you install it from the link in our guide), the setup guide is in the repo, and the iPhone Shortcut installs in one tap. Everything is free.">
+    <div class="inner">
+      <p class="eyebrow">Next</p>
+      <h2>Making it easy for you</h2>
+      <div class="two">
+        <div class="list">
+          <div class="li reveal"><span>Public repo with all the code<small>Everything we built, free to look at</small></span><span class="chip ok"><svg><use href="#i-check"/></svg>Live</span></div>
+          <div class="li reveal"><span>Chrome Web Store<small>Version 1.3 with the study streak. One click from the link in our guide</small></span><span class="chip ok"><svg><use href="#i-check"/></svg>Live</span></div>
+          <div class="li reveal"><span>Step-by-step setup guide<small>In the repo, to follow along with your own Claude</small></span><span class="chip ok"><svg><use href="#i-check"/></svg>Live</span></div>
+          <div class="li reveal"><span>One-tap iPhone Shortcut link<small>Tap, paste your own switch link, and go</small></span><span class="chip ok"><svg><use href="#i-check"/></svg>Live</span></div>
+        </div>
+        <div class="limits reveal">
+          <h3>What it costs</h3>
+          <p><b>$0.</b> A free Google account runs your switch.</p>
+          <p>The Shortcuts app is already on your iPhone.</p>
+          <p>The Chrome extension is free.</p>
+          <p>Setup takes about 15 minutes, with your own Claude walking you through it.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9 Close -->
+  <section class="slide" id="s9" data-hud="unlocked" data-time="Until midnight" data-enter="tap" aria-label="Want your own?" data-notes="0:20 Point at the QR code. Everything is in the repo. Thank the class, take questions.">
+    <div class="inner close-grid">
+      <div>
+        <p class="eyebrow">Want your own?</p>
+        <h1>Go study. Then scroll.</h1>
+        <p class="lead" style="margin-top:2.4rem">Scan the code for our setup guide. It links the Chrome extension, the one-tap iPhone Shortcut and everything else.</p>
+        <p class="url">github.com/earn-your-scroll/earn-your-scroll</p>
+        <p class="small disclaimer">Built by Campbell and Carson. Not affiliated with or endorsed by Becker.</p>
+      </div>
+      <div class="qr" role="img" aria-label="QR code linking to github.com/earn-your-scroll/earn-your-scroll"><svg viewBox="0 0 37 37" class="segno"><path fill="#fff" d="M0 0h37v37h-37z"/><path class="qrline" stroke="#1b2240" d="M2 2.5h7m2 0h1m1 0h1m2 0h1m1 0h1m2 0h3m1 0h1m2 0h7m-33 1h1m5 0h1m2 0h2m4 0h2m1 0h1m1 0h1m5 0h1m5 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h1m1 0h3m1 0h1m2 0h1m4 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m9 0h1m7 0h1m1 0h3m1 0h1m-33 1h1m1 0h3m1 0h1m1 0h1m1 0h2m2 0h3m1 0h1m2 0h1m1 0h1m2 0h1m1 0h3m1 0h1m-33 1h1m5 0h1m1 0h2m3 0h1m3 0h2m7 0h1m5 0h1m-33 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-25 1h1m1 0h3m1 0h1m1 0h1m1 0h1m1 0h2m-22 1h1m1 0h5m6 0h2m2 0h1m1 0h1m6 0h5m-31 1h2m1 0h2m5 0h1m2 0h1m3 0h4m2 0h1m2 0h2m1 0h2m1 0h1m-33 1h1m2 0h2m1 0h2m1 0h1m3 0h3m1 0h1m2 0h3m1 0h1m3 0h1m1 0h2m-30 1h2m3 0h1m4 0h2m3 0h2m1 0h3m1 0h1m1 0h1m1 0h5m-33 1h3m2 0h4m1 0h1m1 0h1m1 0h3m5 0h2m1 0h1m2 0h2m1 0h2m-33 1h3m1 0h2m3 0h1m1 0h1m1 0h1m1 0h1m1 0h4m1 0h2m2 0h1m2 0h1m1 0h2m-31 1h1m1 0h1m1 0h5m2 0h5m4 0h1m2 0h2m3 0h2m-31 1h2m1 0h1m6 0h5m2 0h1m1 0h2m1 0h1m1 0h3m1 0h2m-29 1h3m1 0h4m1 0h1m3 0h5m2 0h4m1 0h2m3 0h1m-28 1h1m1 0h6m3 0h1m1 0h4m1 0h1m2 0h2m1 0h2m1 0h1m-33 1h2m1 0h2m1 0h1m4 0h2m2 0h2m1 0h1m1 0h1m3 0h5m1 0h2m-32 1h2m3 0h1m3 0h1m1 0h1m1 0h4m2 0h4m3 0h5m1 0h1m-33 1h1m2 0h2m1 0h1m2 0h4m1 0h2m2 0h2m2 0h1m1 0h1m2 0h3m-30 1h2m2 0h2m1 0h1m1 0h1m1 0h7m1 0h3m1 0h1m2 0h1m2 0h1m2 0h1m-33 1h1m4 0h2m1 0h1m2 0h2m7 0h1m4 0h1m4 0h2m-32 1h1m4 0h1m3 0h2m2 0h1m2 0h1m2 0h4m1 0h3m3 0h1m-31 1h1m1 0h2m1 0h3m6 0h1m1 0h2m1 0h1m2 0h7m2 0h1m-24 1h1m1 0h2m1 0h2m1 0h2m1 0h1m1 0h1m1 0h2m3 0h1m1 0h3m-33 1h7m3 0h1m1 0h2m1 0h3m2 0h1m2 0h2m1 0h1m1 0h1m1 0h2m-32 1h1m5 0h1m1 0h4m4 0h3m1 0h5m3 0h5m-33 1h1m1 0h3m1 0h1m1 0h1m2 0h4m1 0h1m2 0h1m2 0h1m1 0h6m-30 1h1m1 0h3m1 0h1m1 0h1m2 0h1m1 0h1m1 0h1m1 0h4m1 0h4m2 0h2m1 0h2m-33 1h1m1 0h3m1 0h1m1 0h1m3 0h1m1 0h3m1 0h1m3 0h1m3 0h2m1 0h1m-30 1h1m5 0h1m2 0h1m1 0h2m1 0h2m3 0h1m1 0h3m1 0h2m1 0h3m-31 1h7m1 0h4m3 0h1m1 0h1m4 0h4m1 0h1m3 0h1"/></svg></div>
+    </div>
+  </section>
+
+</main>
+
+<div class="notes" id="notes" role="note"></div>
+<div class="keys" aria-hidden="true">← → move · N notes</div>
+<nav class="nav" aria-label="Slides">
+  <button class="navbtn" id="prev" aria-label="Previous slide"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  <div class="dots" id="dots"></div>
+  <span class="count" id="count">1 / 9</span>
+  <button class="navbtn" id="nextSlide" aria-label="Next slide"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+</nav>
+
+<script>
+(function () {
+  var deck = document.getElementById('deck');
+  var slides = Array.prototype.slice.call(deck.querySelectorAll('.slide'));
+  var dotsEl = document.getElementById('dots');
+  var countEl = document.getElementById('count');
+  var notesEl = document.getElementById('notes');
+  var prevBtn = document.getElementById('prev');
+  var nextBtn = document.getElementById('nextSlide');
+  var cur = 0, busy = false;
+
+  slides.forEach(function (s, i) {
+    var d = document.createElement('button');
+    d.className = 'dot'; d.type = 'button';
+    d.setAttribute('aria-label', 'Go to slide ' + (i + 1) + ': ' + s.getAttribute('aria-label'));
+    d.addEventListener('click', function () { go(i); });
+    dotsEl.appendChild(d);
+    Array.prototype.forEach.call(s.querySelectorAll('.reveal'), function (el, k) { el.style.setProperty('--i', k); });
+  });
+  var dots = Array.prototype.slice.call(dotsEl.children);
+  var walkIdx = slides.findIndex(function (s) { return s.hasAttribute('data-walk'); });
+  var hud = document.getElementById('hud'), hudSt = document.getElementById('hudSt'), hudTm = document.getElementById('hudTm'), fxEl = document.getElementById('flashfx');
+  var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function setHud(state, time, pop) {
+    var was = hud.classList.contains('unlocked');
+    hud.className = 'hud ' + state;
+    hudSt.textContent = state === 'unlocked' ? 'Unlocked' : 'Locked';
+    if (time) hudTm.textContent = time;
+    if (pop && (state === 'unlocked') !== was) { void hud.offsetWidth; hud.classList.add('pop'); }
+  }
+  function hudFor(i) {
+    var s = slides[i];
+    var st = s.getAttribute('data-hud');
+    if (i === walkIdx) st = (document.getElementById('swState').textContent === 'UNLOCKED') ? 'unlocked' : 'locked';
+    setHud(st, s.getAttribute('data-time'), true);
+  }
+  function fx() { document.documentElement.style.setProperty('--g', (cur / (slides.length - 1)).toFixed(3)); }
+  function paint() {
+    countEl.textContent = (cur + 1) + ' / ' + slides.length;
+    dots.forEach(function (d, i) { d.setAttribute('aria-current', i === cur ? 'true' : 'false'); });
+    prevBtn.disabled = cur === 0; nextBtn.disabled = cur === slides.length - 1;
+    notesEl.innerHTML = '<b>Slide ' + (cur + 1) + '</b>' + (slides[cur].getAttribute('data-notes') || '');
+    try { var h = '#s' + (cur + 1); if (location.hash !== h) history.replaceState(null, '', h); } catch (e) {}
+  }
+  function go(i, instant) {
+    i = Math.max(0, Math.min(slides.length - 1, i));
+    if (i === cur || busy) return;
+    var out = slides[cur], inn = slides[i];
+    var type = i > cur ? (inn.getAttribute('data-enter') || 'pan') : 'back';
+    var from = cur; cur = i;
+    slides.forEach(function (s) { s.classList.remove('active'); });
+    inn.classList.add('show', 'active');
+    if (i === walkIdx) render(0, false);
+    hudFor(i); fx(); paint();
+    if (instant || reduceMotion) {
+      out.classList.remove('show', 'cur'); inn.classList.add('cur'); return;
+    }
+    busy = true;
+    out.classList.add('out-' + type); inn.classList.add('in-' + type);
+    if (type === 'flash') { fxEl.classList.remove('go'); void fxEl.offsetWidth; fxEl.classList.add('go'); }
+    setTimeout(function () {
+      out.classList.remove('show', 'cur', 'out-' + type); inn.classList.remove('in-' + type); inn.classList.add('cur');
+      busy = false;
+    }, 980);
+  }
+  prevBtn.addEventListener('click', function () { go(cur - 1); });
+  nextBtn.addEventListener('click', function () { go(cur + 1); });
+  window.addEventListener('hashchange', function () {
+    var m = /^#s(\d+)$/.exec(location.hash);
+    if (m) { var i = parseInt(m[1], 10) - 1; if (i >= 0 && i < slides.length && i !== cur) go(i); }
+  });
+  var tx = null;
+  document.addEventListener('touchstart', function (e) { tx = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', function (e) { if (tx === null) return; var dx = e.changedTouches[0].clientX - tx; tx = null; if (Math.abs(dx) > 60) go(cur + (dx < 0 ? 1 : -1)); }, { passive: true });
+
+  document.addEventListener('keydown', function (e) {
+    var tag = (document.activeElement && document.activeElement.tagName) || '';
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); go(cur + 1); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(cur - 1); }
+    else if (e.key === 'Home') { go(0); }
+    else if (e.key === 'End') { go(slides.length - 1); }
+    else if (e.key === 'n' || e.key === 'N') { notesEl.classList.toggle('show'); }
+    else if (cur === walkIdx && e.key === 'Enter' && tag !== 'BUTTON' && tag !== 'A') { e.preventDefault(); advance(); }
+    else if (cur === walkIdx && (e.key === 'r' || e.key === 'R')) { render(0, false); }
+  });
+
+  /* ---------- walkthrough ---------- */
+  var CAPS = [
+    'Start of day. Nothing is done yet, so the switch says LOCKED.',
+    'You tap Instagram. The Shortcut asks the switch, hears LOCKED, and sends you to the Home Screen with a menu. Two choices.',
+    'Choice A: OK fine. The Shortcut opens your study app (Becker, if it is on your phone) right where you left off.',
+    'Choice B: Override. It is a joke on purpose. It opens a page that changes nothing: there is no such thing as an Instagram emergency.',
+    'You finish your tasks. The extension sees the green banner and visits the done link. The switch flips to UNLOCKED.',
+    'Same tap, new answer. The switch says UNLOCKED, so the app opens.'
+  ];
+  var step = 0, timers = [];
+  var $ = function (id) { return document.getElementById(id); };
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var pills = Array.prototype.slice.call(document.querySelectorAll('#steps [data-step]'));
+
+  function later(fn, ms) { timers.push(setTimeout(fn, ms)); }
+  function clearTimers() { timers.forEach(clearTimeout); timers = []; }
+  function showScreen(id) {
+    ['scrHome', 'scrFlash', 'scrMenu', 'scrStudy', 'scrEmerg', 'scrFeed'].forEach(function (s) { $(s).classList.toggle('on', s === id || (id === 'scrMenu' && s === 'scrHome')); });
+  }
+  function setLog(items) {
+    $('swLog').innerHTML = items.map(function (t) { return '<li>' + t + '</li>'; }).join('');
+  }
+  function setSwitch(unlocked) {
+    var el = $('swState');
+    el.textContent = unlocked ? 'UNLOCKED' : 'LOCKED';
+    el.className = 'sw-state ' + (unlocked ? 'unlocked' : 'locked');
+    if (cur === walkIdx && typeof setHud === 'function') setHud(unlocked ? 'unlocked' : 'locked', 'Replay', true);
+  }
+  function setLaptop(done, bannerOn, badgeOn) {
+    $('h1').classList.toggle('done', done); $('h2').classList.toggle('done', done);
+    $('banner').classList.toggle('show', bannerOn);
+    $('ext').classList.toggle('on', badgeOn);
+  }
+  var L_ASK_LOCKED = 'Shortcut asked <b>status</b> → LOCKED';
+  var L_EXT_ASK = 'Extension asked <b>status</b> → LOCKED';
+  var L_EXT_DONE = 'Extension visited <b>done</b> → UNLOCKED';
+  var L_ASK_OPEN = 'Shortcut asked <b>status</b> → UNLOCKED';
+
+  function render(n, animate) {
+    clearTimers();
+    var fromStep = step;
+    step = n;
+    pills.forEach(function (p, i) { p.setAttribute('aria-current', i === n ? 'true' : 'false'); });
+    $('cap').textContent = CAPS[n];
+    $('next').disabled = n === CAPS.length - 1;
+    var anim = animate && !reduce;
+    if (n === 0) { setLaptop(false, false, false); setSwitch(false); setLog([]); showScreen('scrHome'); }
+    if (n === 1) {
+      setLaptop(false, false, false); setSwitch(false); setLog([L_ASK_LOCKED]);
+      if (anim) { showScreen('scrFlash'); later(function () { showScreen('scrMenu'); }, 750); } else { showScreen('scrMenu'); }
+    }
+    if (n === 2) { setLaptop(false, false, false); setSwitch(false); setLog([L_ASK_LOCKED]); showScreen('scrStudy'); }
+    if (n === 3) { setLaptop(false, false, false); setSwitch(false); setLog([L_ASK_LOCKED]); showScreen('scrEmerg'); }
+    if (n === 4) {
+      showScreen('scrHome');
+      if (anim && fromStep < 4) {
+        setLaptop(false, false, false); setSwitch(false); setLog([L_ASK_LOCKED]);
+        later(function () { $('h1').classList.add('done'); }, 700);
+        later(function () { $('h2').classList.add('done'); }, 1800);
+        later(function () { $('banner').classList.add('show'); }, 3000);
+        later(function () { $('ext').classList.add('on'); setLog([L_ASK_LOCKED, L_EXT_ASK]); }, 4300);
+        later(function () { setSwitch(true); setLog([L_ASK_LOCKED, L_EXT_ASK, L_EXT_DONE]); }, 5600);
+      } else { setLaptop(true, true, true); setSwitch(true); setLog([L_ASK_LOCKED, L_EXT_ASK, L_EXT_DONE]); }
+    }
+    if (n === 5) { setLaptop(true, true, true); setSwitch(true); setLog([L_ASK_LOCKED, L_EXT_ASK, L_EXT_DONE, L_ASK_OPEN]); showScreen('scrFeed'); }
+  }
+  function advance() { if (step < CAPS.length - 1) render(step + 1, true); }
+
+  pills.forEach(function (p) { p.addEventListener('click', function () { var n = parseInt(p.getAttribute('data-step'), 10); render(n, n === step + 1); }); });
+  $('next').addEventListener('click', advance);
+  $('reset').addEventListener('click', function () { render(0, false); });
+
+  slides[0].classList.add('show', 'cur', 'active');
+  render(0, false);
+  fx();
+  paint();
+  hudFor(0);
+  var m = /^#s(\d+)$/.exec(location.hash || '');
+  if (m) { var i0 = parseInt(m[1], 10) - 1; if (i0 > 0 && i0 < slides.length) { go(i0, true); } }
+})();
+</script>
+</body>
+</html>
