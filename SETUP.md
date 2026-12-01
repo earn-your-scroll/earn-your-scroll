@@ -127,9 +127,8 @@ Open the **Shortcuts** app, go to the **Shortcuts** tab, tap **+**, and name the
 3. Click the **puzzle piece** icon in Chrome's toolbar and **pin** Earn Your Scroll so its icon stays visible.
 4. Click the Earn Your Scroll icon, paste your **done** link, and click **Save**.
 
-**What you should see.** The popup shows today's status, LOCKED or UNLOCKED.
+**What you should see.** The popup shows today's status, LOCKED or UNLOCKED, and your study streak once you've unlocked at least once. Chrome keeps the extension updated on its own.
 
-> **About the study streak.** The streak shows up in the popup starting with version 1.3, which is on its way to the store. Chrome updates the extension on its own once it's approved, so you don't have to do anything. Want it today? See [Install the newest version from this repo](#install-the-newest-version-from-this-repo) near the bottom.
 
 ---
 
@@ -138,7 +137,7 @@ Open the **Shortcuts** app, go to the **Shortcuts** tab, tap **+**, and name the
 1. Open your **reset** link so today is locked.
 2. On your phone, open one of your blocked apps. You should land on the Home Screen with the "Not so fast" menu.
 3. On your computer, finish today's tasks in Becker (or open a Becker home page that already shows the green **"You have finished all your tasks of the day!"** banner) and **refresh** the page.
-4. Wait about 5 seconds and open the extension popup. It should say **UNLOCKED**. (On version 1.3 or newer, it also says "🔥 1-day study streak.")
+4. Wait about 5 seconds and open the extension popup. It should say **UNLOCKED** with "🔥 1-day study streak."
 5. Open that app again. It should open normally.
 
 You're done. Tomorrow it starts locked again on its own.
@@ -149,7 +148,6 @@ You're done. Tomorrow it starts locked again on its own.
 
 - **Every day starts locked.** The switch relocks at midnight (Central time unless you changed it).
 - **Finish your Becker tasks on your computer in Chrome.** The extension only sees Becker in Chrome. If you study in the Becker phone app, open your Becker home page in Chrome once when you're done.
-- **If it doesn't unlock after you click back to Becker's Home page, refresh the page.** Version 1.3 fixes this, but the refresh always works.
 - **Refresh if a Becker tab sat open overnight.** The extension won't unlock you from yesterday's banner. Refreshing loads today's real agenda.
 - **Your streak** counts the days in a row you've unlocked. It doesn't drop to 0 in the morning before you study. It only resets if you miss a whole day.
 
@@ -175,7 +173,7 @@ This is built to add friction, not to be a fortress.
 | A blocked app opens anyway | The automation didn't stick, or that app isn't on its list | Open the automation and check **Run Immediately**, **Is Opened**, and that the app is checked |
 | The popup says "No done link saved yet" | The link got cleared, often after removing and re-adding the extension | Paste your done link and click **Save** |
 | Becker shows the banner but nothing unlocks | The page didn't get rechecked | Refresh the Becker home page and wait about 5 seconds |
-| No streak line in the popup | Your extension is version 1.2, or your switch is an older version | Check the version on `chrome://extensions`. The streak needs extension 1.3 or newer and the current switch code (see Updating your switch) |
+| No streak line in the popup | Your switch is an older version | Update your switch (see Updating your switch below) |
 
 ## Updating your switch
 
@@ -188,7 +186,7 @@ Your links stay the same, so you don't have to touch the Shortcut or the extensi
 
 ## Install the newest version from this repo
 
-The Chrome Web Store version can be a step behind this repo while Google reviews an update. To get the newest version now, install it from here instead. Only do one or the other, not both.
+You don't need this. The Chrome Web Store version is the easy way and updates on its own. This is only for when the repo has a newer version than the store, which can happen for a few days while Google reviews an update. Only do one or the other, not both.
 
 1. If you added the store version, remove it first. Go to `chrome://extensions` and click **Remove** on Earn Your Scroll.
 2. On this repo's main page, click the green **Code** button, then **Download ZIP**.
